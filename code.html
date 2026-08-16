@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>隨身電子病歷 | Personal Health Record</title>
+    <style>
+        :root {
+            --primary: #1e58a8;
+            --primary-light: #e8f1f5;
+            --primary-hover: #144082;
+            --accent: #2b7fff;
+            --bg: #f4f8fb;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #6c7a89;
+            --border: #d2e3f3;
+            --danger: #e74c3c;
+            --radius: 12px;
+            --shadow: 0 4px 15px rgba(30, 88, 168, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* 頁首與語言切換 */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .header-title h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .header-title p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .lang-select-wrapper select {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            background-color: white;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        /* 網頁內容網格 */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .card-header h2 {
+            font-size: 1.15rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-header .icon {
+            font-size: 1.2rem;
+        }
+
+        /* 資訊清單樣式 */
+        .info-list {
+            list-style: none;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #f0f0f0;
+            font-size: 0.95rem;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--text-main);
+            text-align: right;
+        }
+
+        .alert-text {
+            color: var(--danger);
+            font-weight: bold;
+        }
+
+        /* 響應式調整 */
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .lang-select-wrapper {
+                width: 100%;
+            }
+            .lang-select-wrapper select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 頁首與語系選擇區 -->
+    <header>
+        <div class="header-title">
+            <h1 id="txt-app-title">隨身多國語言電子病歷</h1>
+            <p id="txt-app-subtitle">Personal Health Record (PHR)</p>
+        </div>
+        <div class="lang-select-wrapper">
+            <select id="langSelect" onchange="changeLanguage(this.value)">
+                <option value="zh">繁體中文 (Traditional Chinese)</option>
+                <option value="en">English</option>
+                <option value="ja">日本語 (Japanese)</option>
+                <option value="ko">한국어 (Korean)</option>
+                <option value="vi">Tiếng Việt (Vietnamese)</option>
+            </select>
+        </div>
+    </header>
+
+    <div class="grid">
+        <!-- 1. 基本個人資料 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span class="icon">👤</span><span id="title-personal">基本資料</span></h2>
+            </div>
+            <ul class="info-list">
+                <li class="info-item"><span class="info-label" id="lbl-name">姓名</span><span class="info-value">王小明 (Ming Wang)</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-dob">出生日期</span><span class="info-value">1988-05-20</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-gender">性別</span><span class="info-value" id="val-gender">男</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-blood">血型</span><span class="info-value">O 型 (Rh+)</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-organ">器官捐贈意願</span><span class="info-value" id="val-organ">是</span></li>
+            </ul>
+        </div>
+
+        <!-- 2. 緊急聯絡人 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span class="icon">📞</span><span id="title-emergency">緊急聯絡人</span></h2>
+            </div>
+            <ul class="info-list">
+                <li class="info-item"><span class="info-label" id="lbl-ice-name">聯絡人姓名</span><span class="info-value">陳美玲</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-ice-rel">關係</span><span class="info-value" id="val-ice-rel">配偶</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-ice-phone">電話</span><span class="info-value">+886 912-345-678</span></li>
+            </ul>
+        </div>
+
+        <!-- 3. 過敏史 (高風險) -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span class="icon">⚠️</span><span id="title-allergy">過敏史</span></h2>
+            </div>
+            <ul class="info-list">
+                <li class="info-item"><span class="info-label" id="lbl-drug-allergy">藥物過敏</span><span class="info-value alert-text">Penicillin (盤尼西林)</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-food-allergy">食物/其他過敏</span><span class="info-value" id="val-food-allergy">花生、海鮮</span></li>
+            </ul>
+        </div>
+
+        <!-- 4. 疾病史 & 慢性病 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span class="icon">🩺</span><span id="title-medical">疾病史 & 慢性病</span></h2>
+            </div>
+            <ul class="info-list">
+                <li class="info-item"><span class="info-label" id="lbl-conditions">確診慢性病</span><span class="info-value" id="val-conditions">高血壓 (Hypertension)</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-diagnosis-date">診斷年份</span><span class="info-value">2020</span></li>
+            </ul>
+        </div>
+
+        <!-- 5. 手術史 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span class="icon">🏥</span><span id="title-surgical">手術史</span></h2>
+            </div>
+            <ul class="info-list">
+                <li class="info-item"><span class="info-label" id="lbl-surgery-1">手術項目 (2018)</span><span class="info-value" id="val-surgery-1">闌尾切除術 (Appendectomy)</span></li>
+            </ul>
+        </div>
+
+        <!-- 6. 當前用藥史 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span class="icon">💊</span><span id="title-medication">當前用藥史</span></h2>
+            </div>
+            <ul class="info-list">
+                <li class="info-item"><span class="info-label" id="lbl-med-1">降血壓藥</span><span class="info-value">Amlodipine 5mg (1次/日)</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-med-2">維他命</span><span class="info-value">Vitamin C 500mg</span></li>
+            </ul>
+        </div>
+
+        <!-- 7. 家族病史 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span class="icon">🧬</span><span id="title-family">家族病史</span></h2>
+            </div>
+            <ul class="info-list">
+                <li class="info-item"><span class="info-label" id="lbl-fam-father">父親</span><span class="info-value" id="val-fam-father">第二型糖尿病</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-fam-mother">母親</span><span class="info-value" id="val-fam-mother">無特殊重大疾病</span></li>
+            </ul>
+        </div>
+
+        <!-- 8. 疫苗接種史 -->
+        <div class="card">
+            <div class="card-header">
+                <h2><span class="icon">💉</span><span id="title-vaccine">疫苗接種史</span></h2>
+            </div>
+            <ul class="info-list">
+                <li class="info-item"><span class="info-label">COVID-19</span><span class="info-value">4 劑 (mRNA)</span></li>
+                <li class="info-item"><span class="info-label" id="lbl-flu-vac">流感疫苗</span><span class="info-value">2023-10</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 多國語言字典設定
+    const translations = {
+        zh: {
+            appTitle: "隨身多國語言電子病歷",
+            personal: "基本資料",
+            name: "姓名",
+            dob: "出生日期",
+            gender: "性別",
+            genderVal: "男",
+            blood: "血型",
+            organ: "器官捐贈意願",
+            organVal: "是",
+            emergency: "緊急聯絡人",
+            iceName: "聯絡人姓名",
+            iceRel: "關係",
+            iceRelVal: "配偶",
+            icePhone: "電話",
+            allergy: "過敏史",
+            drugAllergy: "藥物過敏",
+            foodAllergy: "食物/其他過敏",
+            foodAllergyVal: "花生、海鮮",
+            medical: "疾病史 & 慢性病",
+            conditions: "確診慢性病",
+            conditionsVal: "高血壓",
+            diagDate: "診斷年份",
+            surgical: "手術史",
+            surg1: "手術項目 (2018)",
+            surg1Val: "闌尾切除術",
+            medication: "當前用藥史",
+            med1: "降血壓藥",
+            med2: "補充劑",
+            family: "家族病史",
+            famFather: "父親",
+            famFatherVal: "第二型糖尿病",
+            famMother: "母親",
+            famMotherVal: "無特殊重大疾病",
+            vaccine: "疫苗接種史",
+            fluVac: "流感疫苗"
+        },
+        en: {
+            appTitle: "Portable Personal Health Record",
+            personal: "Personal Details",
+            name: "Full Name",
+            dob: "Date of Birth",
+            gender: "Gender",
+            genderVal: "Male",
+            blood: "Blood Type",
+            organ: "Organ Donor",
+            organVal: "Yes",
+            emergency: "Emergency Contact",
+            iceName: "Contact Name",
+            iceRel: "Relationship",
+            iceRelVal: "Spouse",
+            icePhone: "Phone",
+            allergy: "Allergies",
+            drugAllergy: "Drug Allergies",
+            foodAllergy: "Food/Other Allergies",
+            foodAllergyVal: "Peanuts, Seafood",
+            medical: "Medical History",
+            conditions: "Conditions",
+            conditionsVal: "Hypertension",
+            diagDate: "Diagnosis Year",
+            surgical: "Surgical History",
+            surg1: "Surgery (2018)",
+            surg1Val: "Appendectomy",
+            medication: "Current Medications",
+            med1: "Antihypertensive",
+            med2: "Supplements",
+            family: "Family Medical History",
+            famFather: "Father",
+            famFatherVal: "Type 2 Diabetes",
+            famMother: "Mother",
+            famMotherVal: "No significant history",
+            vaccine: "Vaccination Record",
+            fluVac: "Flu Vaccine"
+        },
+        ja: {
+            appTitle: "多言語携帯電子カルテ",
+            personal: "基本情報",
+            name: "氏名",
+            dob: "生年月日",
+            gender: "性別",
+            genderVal: "男性",
+            blood: "血液型",
+            organ: "臓器提供意思",
+            organVal: "あり",
+            emergency: "緊急連絡先",
+            iceName: "氏名",
+            iceRel: "間柄",
+            iceRelVal: "配偶者",
+            icePhone: "電話番号",
+            allergy: "アレルギー歴",
+            drugAllergy: "医薬品アレルギー",
+            foodAllergy: "食物・その他",
+            foodAllergyVal: "落花生、魚介類",
+            medical: "既往症・持病",
+            conditions: "持病",
+            conditionsVal: "高血圧症",
+            diagDate: "診断年",
+            surgical: "手術歴",
+            surg1: "手術項目 (2018)",
+            surg1Val: "虫垂切除術",
+            medication: "服用中の薬",
+            med1: "降圧剤",
+            med2: "サプリメント",
+            family: "家族歴",
+            famFather: "父",
+            famFatherVal: "2型糖尿病",
+            famMother: "母",
+            famMotherVal: "特記事項なし",
+            vaccine: "予防接種歴",
+            fluVac: "インフルエンザ"
+        },
+        ko: {
+            appTitle: "다국어 휴대용 전자의무기록",
+            personal: "인적 사항",
+            name: "성명",
+            dob: "생년월일",
+            gender: "성별",
+            genderVal: "남성",
+            blood: "혈액형",
+            organ: "장기 기증 희망",
+            organVal: "예",
+            emergency: "비상 연락처",
+            iceName: "성명",
+            iceRel: "관계",
+            iceRelVal: "배우자",
+            icePhone: "전화번호",
+            allergy: "알레르기 정보",
+            drugAllergy: "약물 알레르기",
+            foodAllergy: "식품/기타 알레르기",
+            foodAllergyVal: "땅콩, 해산물",
+            medical: "병력 및 만성 질환",
+            conditions: "진단 질환",
+            conditionsVal: "고혈압",
+            diagDate: "진단 연도",
+            surgical: "수술 이력",
+            surg1: "수술명 (2018)",
+            surg1Val: "충수 절제술",
+            medication: "복용 중인 약물",
+            med1: "혈압약",
+            med2: "영양제",
+            family: "가족력",
+            famFather: "부",
+            famFatherVal: "2형 당뇨병",
+            famMother: "모",
+            famMotherVal: "특이사항 없음",
+            vaccine: "백신 접종 이력",
+            fluVac: "독감 백신"
+        },
+        vi: {
+            appTitle: "Hồ Sơ Y Tế Cá Nhân Đa Ngôn Ngữ",
+            personal: "Thông Tin Cá Nhân",
+            name: "Họ và tên",
+            dob: "Ngày sinh",
+            gender: "Giới tính",
+            genderVal: "Nam",
+            blood: "Nhóm máu",
+            organ: "Hiến tạng",
+            organVal: "Có",
+            emergency: "Liên Hệ Khẩn Cấp",
+            iceName: "Tên người liên hệ",
+            iceRel: "Mối quan hệ",
+            iceRelVal: "Vợ/Chồng",
+            icePhone: "Số điện thoại",
+            allergy: "Lịch Sử Dị Ứng",
+            drugAllergy: "Dị ứng thuốc",
+            foodAllergy: "Dị ứng thực phẩm/khác",
+            foodAllergyVal: "Đậu phộng, Hải sản",
+            medical: "Tiền Sử Bệnh Lý",
+            conditions: "Bệnh mãn tính",
+            conditionsVal: "Cao huyết áp",
+            diagDate: "Năm chẩn đoán",
+            surgical: "Lịch Sử Phẫu Thuật",
+            surg1: "Phẫu thuật (2018)",
+            surg1Val: "Cắt ruột thừa",
+            medication: "Thuốc Đang Sử Dụng",
+            med1: "Thuốc huyết áp",
+            med2: "Thực phẩm bổ sung",
+            family: "Tiền Sử Gia Đình",
+            famFather: "Cha",
+            famFatherVal: "Đái tháo đường týp 2",
+            famMother: "Mẹ",
+            famMotherVal: "Không có bệnh lý đặc biệt",
+            vaccine: "Lịch Sử Tiêm Chủng",
+            fluVac: "Vắc-xin cúm"
+        }
+    };
+
+    // 切換語言函式
+    function changeLanguage(lang) {
+        const t = translations[lang] || translations['zh'];
+        
+        document.getElementById('txt-app-title').textContent = t.appTitle;
+        
+        // 卡片標題
+        document.getElementById('title-personal').textContent = t.personal;
+        document.getElementById('title-emergency').textContent = t.emergency;
+        document.getElementById('title-allergy').textContent = t.allergy;
+        document.getElementById('title-medical').textContent = t.medical;
+        document.getElementById('title-surgical').textContent = t.surgical;
+        document.getElementById('title-medication').textContent = t.medication;
+        document.getElementById('title-family').textContent = t.family;
+        document.getElementById('title-vaccine').textContent = t.vaccine;
+
+        // 基本資料
+        document.getElementById('lbl-name').textContent = t.name;
+        document.getElementById('lbl-dob').textContent = t.dob;
+        document.getElementById('lbl-gender').textContent = t.gender;
+        document.getElementById('val-gender').textContent = t.genderVal;
+        document.getElementById('lbl-blood').textContent = t.blood;
+        document.getElementById('lbl-organ').textContent = t.organ;
+        document.getElementById('val-organ').textContent = t.organVal;
+
+        // 緊急聯絡人
+        document.getElementById('lbl-ice-name').textContent = t.iceName;
+        document.getElementById('lbl-ice-rel').textContent = t.iceRel;
+        document.getElementById('val-ice-rel').textContent = t.iceRelVal;
+        document.getElementById('lbl-ice-phone').textContent = t.icePhone;
+
+        // 過敏史
+        document.getElementById('lbl-drug-allergy').textContent = t.drugAllergy;
+        document.getElementById('lbl-food-allergy').textContent = t.foodAllergy;
+        document.getElementById('val-food-allergy').textContent = t.foodAllergyVal;
+
+        // 疾病史
+        document.getElementById('lbl-conditions').textContent = t.conditions;
+        document.getElementById('val-conditions').textContent = t.conditionsVal;
+        document.getElementById('lbl-diagnosis-date').textContent = t.diagDate;
+
+        // 手術史
+        document.getElementById('lbl-surgery-1').textContent = t.surg1;
+        document.getElementById('val-surgery-1').textContent = t.surg1Val;
+
+        // 用藥史
+        document.getElementById('lbl-med-1').textContent = t.med1;
+        document.getElementById('lbl-med-2').textContent = t.med2;
+
+        // 家族史
+        document.getElementById('lbl-fam-father').textContent = t.famFather;
+        document.getElementById('val-fam-father').textContent = t.famFatherVal;
+        document.getElementById('lbl-fam-mother').textContent = t.famMother;
+        document.getElementById('val-fam-mother').textContent = t.famMotherVal;
+
+        // 疫苗
+        document.getElementById('lbl-flu-vac').textContent = t.fluVac;
+    }
+</script>
+
+</body>
+</html>
